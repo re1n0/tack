@@ -92,6 +92,7 @@ pub enum PinType {
     Flake,
     Fetch,
     Fixed,
+    Nilla,
 }
 
 impl PinType {
@@ -100,6 +101,7 @@ impl PinType {
             Self::Flake => "flake",
             Self::Fetch => "fetch",
             Self::Fixed => "fixed",
+            Self::Nilla => "nilla",
         }
     }
 }
@@ -118,7 +120,8 @@ impl FromStr for PinType {
             "flake" => Ok(Self::Flake),
             "fetch" => Ok(Self::Fetch),
             "fixed" => Ok(Self::Fixed),
-            other => user_bail!("unknown pin type '{other}' (expected flake|fetch|fixed)"),
+            "nilla" => Ok(Self::Nilla),
+            other => user_bail!("unknown pin type '{other}' (expected flake|fetch|fixed|nilla)"),
         }
     }
 }
@@ -436,10 +439,10 @@ fn tag_field(
             tag::asset_repo(name, &expanded)?;
             None
         },
-        (PinType::Flake | PinType::Fetch, Some(_)) => {
+        (PinType::Flake | PinType::Fetch | PinType::Nilla, Some(_)) => {
             user_bail!("input '{name}': tags_from is only valid for type = \"fixed\"")
         },
-        (PinType::Flake | PinType::Fetch, None) => {
+        (PinType::Flake | PinType::Fetch | PinType::Nilla, None) => {
             tag::followable(name, &expanded)?;
             None
         },

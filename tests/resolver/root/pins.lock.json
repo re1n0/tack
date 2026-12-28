@@ -32,6 +32,14 @@
     "type": "path",
     "path": "../lock-follows"
   },
+  "nilla": {
+    "type": "path",
+    "path": "../nilla-pin"
+  },
+  "nillabad": {
+    "type": "path",
+    "path": "../nilla-bad"
+  },
   "ghpin": {
     "type": "github",
     "owner": "example",

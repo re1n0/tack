@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: EUPL-1.2
 # tack-managed resolver. delete this line to take ownership; tack will leave it alone afterwards.
-# tack-resolver: patched patchedDiff tag version signedBy groups archive defaultType nestedGroups topFollows public flakeInputs
+# tack-resolver: patched patchedDiff tag version signedBy groups archive defaultType nestedGroups topFollows public flakeInputs nillaInputs
 
 let
   inherit (builtins)
@@ -1486,6 +1486,70 @@ let
           deepFollows = f.deep;
         });
 
+      # a nilla project loads through default.nix; every nilla pin needs
+      # type = "nilla"
+      evalTopNilla =
+        {
+          sourceInfo,
+          name,
+          pin,
+        }:
+        let
+          dir = sourceInfo.outPath + (if pin ? dir then "/" + pin.dir else "");
+          result = import (dir + "/default.nix");
+        in
+        if !(result ? extend) then
+          throw "tack: pin '${name}' is type = \"nilla\", but ${dir}/default.nix did not return a nilla project"
+        else
+          let
+            f = followsFor { inherit name pin; };
+            # nilla inputs take the flake side of a follow rule; a followed
+            # input is passed back raw, so tack's value is not re-evaluated
+            followed = intersectAttrs (result.inputs or { }) (followOverridesForSide {
+              side = "flake";
+              policy = f.level;
+            });
+            # nilla's src option takes a derivation or a path; a followed
+            # value that is neither reduces to its outPath when it has one
+            srcFor =
+              value:
+              if isAttrs value && value ? drvPath then
+                value
+              else if isAttrs value && value ? outPath then
+                value.outPath
+              else
+                value;
+            extended =
+              if followed == { } then
+                result
+              else
+                let
+                  # leaf overrides win the conflicting definitions a plain
+                  # assignment would cause; extend returns the raw run result
+                  r = result.extend {
+                    modules = [
+                      (
+                        { lib, ... }:
+                        {
+                          config.inputs = mapAttrs (input: value: {
+                            src = lib.modules.override 0 (srcFor value);
+                            loader = lib.modules.override 0 "raw";
+                          }) followed;
+                        }
+                      )
+                    ];
+                  };
+                in
+                r.config
+                // {
+                  extend = r.extend;
+                };
+          in
+          {
+            value = extended;
+            inputs = mapAttrs (_: input: inputNode input.result) extended.inputs;
+          };
+
       evalFetch =
         {
           sourceInfo,
@@ -1565,6 +1629,14 @@ let
                     name
                     pin
                     omit
+                    ;
+                }
+              else if pinType == "nilla" then
+                evalTopNilla {
+                  inherit
+                    sourceInfo
+                    name
+                    pin
                     ;
                 }
               # archive is only locked for trees without .tack

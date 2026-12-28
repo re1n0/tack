@@ -68,4 +68,9 @@ assert builtins.seq (builtins.path {
   path = ./lock-follows/nodes;
   name = "source";
 }) (toString inputs.lockflow.parent.child.shared == replacement);
+# a nilla pin's inputs take the flake side of the global dep follow
+assert toString inputs.nilla.inputs.dep.result == replacement;
+assert toString inputs.nilla.inputs.own.result == toString ./nilla-pin/own;
+# a type = "nilla" pin whose default.nix is not a nilla project throws
+assert !(builtins.tryEval inputs.nillabad).success;
 true

@@ -207,6 +207,9 @@ enum Cli {
         /// pin a fixed-output derivation
         #[pound(long, group = kind)]
         fixed:      bool,
+        /// pin a nilla project, inputs follow pins
+        #[pound(long, group = kind)]
+        nilla:      bool,
         /// for --fixed: how to materialise the download
         #[pound(long, requires = fixed)]
         unpack:     Option<Unpack>,
@@ -530,6 +533,7 @@ impl From<Cli> for Command {
                 flake,
                 fetch,
                 fixed,
+                nilla,
                 unpack,
                 dir,
                 submodules,
@@ -541,6 +545,8 @@ impl From<Cli> for Command {
                     Some(PinType::Fixed)
                 } else if fetch {
                     Some(PinType::Fetch)
+                } else if nilla {
+                    Some(PinType::Nilla)
                 } else {
                     flake.then_some(PinType::Flake)
                 };

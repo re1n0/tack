@@ -111,7 +111,7 @@ pub fn fetch_input(
 ) -> Result<FetchedPin> {
     match pin_type {
         PinType::Fixed => fetch::fetch_fixed_pin(name, expanded, unpack),
-        PinType::Flake | PinType::Fetch => {
+        PinType::Flake | PinType::Fetch | PinType::Nilla => {
             let fetched = fetch::fetch_pin(&expanded.parse::<Source>()?, submodules, patched)?;
             if patched {
                 return Ok(fetched);

@@ -636,8 +636,9 @@ impl ScanDocuments {
         let mut registry = Vec::<(String, Registration)>::new();
         let mut diagnostics = Vec::<ScanDiagnostic>::new();
 
-        // a fetch pin is a bare source tree: only its tack side is live
-        if pin_type != PinType::Fetch {
+        // a fetch or nilla pin is a bare source tree: only its tack side is
+        // live
+        if pin_type != PinType::Fetch && pin_type != PinType::Nilla {
             self.scan_flake_lock(
                 path,
                 omit,

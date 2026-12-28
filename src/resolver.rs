@@ -41,6 +41,7 @@ pub const NESTED_GROUPS: &str = "nestedGroups";
 pub const TOP_FOLLOWS: &str = "topFollows";
 pub const PUBLIC: &str = "public";
 pub const FLAKE_INPUTS: &str = "flakeInputs";
+pub const NILLA_INPUTS: &str = "nillaInputs";
 
 /// lock features an older resolver can safely ignore
 const OPTIONAL: [&str; 3] = [PATCHED_DIFF, ARCHIVE, PUBLIC];
@@ -100,6 +101,12 @@ pub fn ensure_lock(project: &Project, lock: &LockFile) -> Result<()> {
                 .map(|name| (name.as_str(), TOP_FOLLOWS)),
         )
         .chain(flake_wires_inputs(project).then_some(("flake.nix", FLAKE_INPUTS)))
+        .chain(
+            inputs
+                .iter()
+                .filter(|input| input.pin_type == PinType::Nilla)
+                .map(|input| (input.name.as_str(), NILLA_INPUTS)),
+        )
         .collect::<Vec<_>>();
     ensure(project, &needs)
 }

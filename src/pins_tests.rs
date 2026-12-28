@@ -39,6 +39,10 @@ url = "https://example.com/archive.tar.gz"
 type = "fixed"
 unpack = "tarball"
 
+[inputs.nilla]
+url = "github:o/nilla"
+type = "nilla"
+
 [inputs.legacy]
 url = "github:o/legacy"
 flake = false
@@ -54,6 +58,7 @@ flake = false
     assert_eq!(by_name["source"].pin_type, PinType::Fetch);
     assert_eq!(by_name["archive"].pin_type, PinType::Fixed);
     assert_eq!(by_name["archive"].unpack, Some(Unpack::Tarball));
+    assert_eq!(by_name["nilla"].pin_type, PinType::Nilla);
     assert_eq!(by_name["legacy"].pin_type, PinType::Fetch);
 }
 

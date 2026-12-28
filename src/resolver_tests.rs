@@ -1,4 +1,6 @@
 use super::{
+    FLAKE_INPUTS,
+    NILLA_INPUTS,
     PATCHED,
     PATCHED_DIFF,
     RESOLVER_NIX,
@@ -12,8 +14,16 @@ use super::{
 fn bundled_resolver_declares_every_lock_feature() {
     let features = declared(RESOLVER_NIX);
     assert!(
-        [PATCHED, PATCHED_DIFF, TAG, VERSION, SIGNED]
-            .iter()
-            .all(|feature| features.contains(feature))
+        [
+            PATCHED,
+            PATCHED_DIFF,
+            TAG,
+            VERSION,
+            SIGNED,
+            FLAKE_INPUTS,
+            NILLA_INPUTS
+        ]
+        .iter()
+        .all(|feature| features.contains(feature))
     );
 }

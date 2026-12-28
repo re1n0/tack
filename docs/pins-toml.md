@@ -77,7 +77,7 @@ this contains project-wide settings.
 
 | key | type | default | |
 |---|---|---|---|
-| `type` | `"flake"`, `"fetch"` or `"fixed"` | `"flake"` | the default pin type |
+| `type` | `"flake"`, `"fetch"`, `"fixed"` or `"nilla"` | `"flake"` | the default pin type |
 | `fetch_mode` | `"eval"` or `"build"` | `"eval"` | the default fetch mode for `"fetch"` type pins |
 | `recomposable` | bool | `false` | whether this pinset is overridable by downstream tack instances |
 
@@ -153,20 +153,20 @@ the only required key is `url`.
 | key | type | for | |
 |---|---|---|---|
 | [`url`](#url) | string | all | where the pin comes from |
-| [`type`](#type) | string | all | `flake`, `fetch` or `fixed` |
+| [`type`](#type) | string | all | `flake`, `fetch`, `fixed` or `nilla` |
 | [`flake`](#type) | bool | all | legacy. `false` means `type = "fetch"` |
-| [`dir`](#dir) | string | flake, fetch | subdirectory to use as the input's root |
-| [`submodules`](#submodules) | bool | flake, fetch | fetch git submodules |
-| [`follows`](#follows) | table | flake, fetch | point this pin's inputs at your pins |
-| [`exclude_follow`](#exclude_follow) | array | flake, fetch | `all_follow` rules to skip |
+| [`dir`](#dir) | string | flake, fetch, nilla | subdirectory to use as the input's root |
+| [`submodules`](#submodules) | bool | flake, fetch, nilla | fetch git submodules |
+| [`follows`](#follows) | table | flake, fetch, nilla | point this pin's inputs at your pins |
+| [`exclude_follow`](#exclude_follow) | array | flake, fetch, nilla | `all_follow` rules to skip |
 | [`omit_inputs`](#omit_inputs-and-keep_inputs) | array | flake, fetch | inputs to drop |
 | [`keep_inputs`](#omit_inputs-and-keep_inputs) | array | flake, fetch | omitted inputs to keep anyway |
 | [`tag`](#tag) | string | all | follow release tags |
 | [`tags_from`](#tags_from) | string | fixed | where to read tags from |
 | [`unpack`](#unpack) | string | fixed | `tarball` or `file` |
 | [`fetch_mode`](#fetch_mode) | string | fetch | `eval` or `build` |
-| [`signers`](#signers) | array | flake, fetch | who must have signed it |
-| [`patches`](#patches) | array | flake, fetch | patches to apply |
+| [`signers`](#signers) | array | flake, fetch, nilla | who must have signed it |
+| [`patches`](#patches) | array | flake, fetch, nilla | patches to apply |
 | [`group`](#group) | string | all | the group it belongs to |
 | [`frozen`](#frozen) | bool or string | all | hold it where it is |
 
@@ -211,6 +211,7 @@ it's recommended in most cases to use absolute `git+file://` over `path:`, as it
 | `flake` | the upstream's `flake.nix` is evaluated by tack, should match typical flake behaviour. default. |
 | `fetch` | the raw tree. same as `flake = false` in a flake |
 | `fixed` | a single download locked by hash. `tack update` refuses to relock it without the `--accept` flag |
+| `nilla` | the upstream's `default.nix` is loaded as a nilla project |
 
 per-pin type definitions override the global `type`.
 

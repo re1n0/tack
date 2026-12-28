@@ -55,3 +55,11 @@ follows = "loopa/y"
 
 [inputs.lockflow]
 url = "path:../lock-follows"
+
+[inputs.nilla]
+type = "nilla"
+url  = "path:../nilla-pin"
+
+[inputs.nillabad]
+type = "nilla"
+url  = "path:../nilla-bad"
